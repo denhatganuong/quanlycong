@@ -234,6 +234,9 @@
   .sched-tn-select{display:block;width:100%;min-width:92px;max-width:130px;margin:4px auto 0;font-size:10.5px;padding:3px 2px;border:1px solid var(--border);border-radius:5px;background:var(--surface);color:var(--ink);font-family:inherit;}
   .sched-tn-select.filled{background:var(--brand-soft);color:var(--brand-dark);font-weight:650;border-color:var(--brand);}
   .sched-table.locked .sched-tn-select{pointer-events:none;opacity:.55;}
+  .norehire-btn{margin-top:8px;padding:7px 14px;border-radius:8px;border:1.5px solid #c0392b;background:#fff;color:#c0392b;font-weight:800;font-size:12.5px;cursor:pointer;letter-spacing:.2px;}
+  .norehire-btn[data-on="1"]{background:#c0392b;color:#fff;}
+  .norehire-tag{display:inline-block;padding:3px 10px;border-radius:6px;background:#c0392b;color:#fff;font-weight:800;font-size:12px;letter-spacing:.3px;}
   .sched-tn-select.cook:not(.filled){border-color:#f0b35a;background:#fffaf0;color:#8a5a00;}
   .sched-tn-select.cook.filled{background:#fff1d6;color:#8a5a00;border-color:#f08c00;font-weight:700;}
   .hrow.hcook{color:#a35c00;gap:5px;}
@@ -1169,21 +1172,21 @@
     </div>
     <select class="filter" id="urFilterStatus" style="align-self:flex-end;">
       <option value="">Tất cả trạng thái</option>
-      <option value="Chờ duyệt">Chờ xử lý</option>
+      <option value="Chờ duyệt" selected>Chờ xử lý</option>
       <option value="Đã duyệt">Đã ghi DB</option>
       <option value="Từ chối">Đã hủy</option>
     </select>
-    <select class="filter" id="urFilterOm" style="align-self:flex-end;">
+    <select class="filter" id="urFilterOm" style="align-self:flex-end;display:none;">
       <option value="">Tất cả (OM)</option>
       <option value="none">Chờ OM</option>
       <option value="confirmed">OM đã xác nhận</option>
       <option value="rejected">OM từ chối</option>
     </select>
-    <select class="filter" id="urFilterField" style="align-self:flex-end;"><option value="">Tất cả nội dung thay đổi</option></select>
+    <select class="filter" id="urFilterField" style="align-self:flex-end;display:none;"><option value="">Tất cả nội dung thay đổi</option></select>
     <select class="filter" id="urFilterStore" style="align-self:flex-end;"><option value="">Tất cả cửa hàng</option></select>
-    <select class="filter" id="urFilterUser" style="align-self:flex-end;"><option value="">Tất cả người tạo</option></select>
-    <div class="form-field" style="min-width:130px;"><label style="font-size:11.5px;">Từ ngày</label><input type="date" class="filter" id="urFilterFrom" style="padding:8px 10px;"></div>
-    <div class="form-field" style="min-width:130px;"><label style="font-size:11.5px;">Đến ngày</label><input type="date" class="filter" id="urFilterTo" style="padding:8px 10px;"></div>
+    <select class="filter" id="urFilterUser" style="align-self:flex-end;display:none;"><option value="">Tất cả người tạo</option></select>
+    <div class="form-field" style="min-width:130px;display:none;"><label style="font-size:11.5px;">Từ ngày</label><input type="date" class="filter" id="urFilterFrom" style="padding:8px 10px;"></div>
+    <div class="form-field" style="min-width:130px;display:none;"><label style="font-size:11.5px;">Đến ngày</label><input type="date" class="filter" id="urFilterTo" style="padding:8px 10px;"></div>
     <button class="btn btn-ghost btn-sm" id="urFilterClear" style="align-self:flex-end;">Xóa lọc</button>
   </div>
   <p id="urCount" style="font-size:12px;color:var(--ink-faint);margin:4px 2px 8px;"></p>
@@ -1254,6 +1257,11 @@
                 <option>Tạm nghỉ</option>
                 <option>Nghỉ việc</option>
               </select>
+            </div>
+            <div class="form-field full" id="ur_resignWrap" style="display:none;">
+              <label for="ur_ghiChuNghi">Ghi chú nghỉ việc</label>
+              <textarea id="ur_ghiChuNghi" rows="2" placeholder="Ghi nhận các trường hợp đặc biệt..."></textarea>
+              <button type="button" class="norehire-btn" id="ur_khongTaiTuyen" data-on="0">⛔ KHÔNG TÁI TUYỂN DỤNG</button>
             </div>
             <div class="form-field">
               <label for="ur_mucLuong">Mức lương (VNĐ)</label>
@@ -1650,6 +1658,11 @@
                 <option>Nghỉ việc</option>
               </select>
               <div class="err"></div>
+            </div>
+            <div class="form-field full" id="f_resignWrap" style="display:none;">
+              <label for="f_ghiChuNghi">Ghi chú nghỉ việc</label>
+              <textarea id="f_ghiChuNghi" rows="2" placeholder="Ghi nhận các trường hợp đặc biệt..."></textarea>
+              <button type="button" class="norehire-btn" id="f_khongTaiTuyen" data-on="0">⛔ KHÔNG TÁI TUYỂN DỤNG</button>
             </div>
             <div class="form-field">
               <label for="f_ngayVaoLam">Ngày vào làm <span class="req">*</span></label>
@@ -2884,6 +2897,22 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   }
   document.getElementById('f_loaiNV').addEventListener('change', function(){ refreshChucDanhUI(''); });
 
+  /* ---- Ghi chú nghỉ việc + nút KHÔNG TÁI TUYỂN DỤNG (form nhân viên & form yêu cầu cập nhật) ---- */
+  function setNoRehire(btn, on){ btn.dataset.on = on ? '1' : '0'; btn.textContent = (on ? '✔ ' : '⛔ ') + 'KHÔNG TÁI TUYỂN DỤNG'; }
+  function wireResignBlock(p, selectId){
+    var sel = document.getElementById(selectId), wrap = document.getElementById(p + '_resignWrap'), btn = document.getElementById(p + '_khongTaiTuyen');
+    function sync(){ wrap.style.display = (sel.value === 'Nghỉ việc') ? '' : 'none'; }
+    sel.addEventListener('change', sync);
+    btn.addEventListener('click', function(){ setNoRehire(btn, btn.dataset.on !== '1'); });
+    return sync;
+  }
+  var syncFormResign = wireResignBlock('f', 'f_trangThai');
+  var syncUrResign = wireResignBlock('ur', 'ur_trangThai');
+  function fillFormResign(e){
+    document.getElementById('f_ghiChuNghi').value = (e && e.ghiChuNghiViec) || '';
+    setNoRehire(document.getElementById('f_khongTaiTuyen'), !!(e && e.khongTaiTuyen));
+    syncFormResign();
+  }
   function openForm(id){
     state.editingId = id || null;
     clearFormErrors();
@@ -2912,6 +2941,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       document.getElementById('f_hkd').value = '';
       document.getElementById('f_trangThai').value = 'Thử việc';
     }
+    fillFormResign(id ? state.employees.find(function(x){ return x.id === id; }) : null);
     formOverlay.classList.add('show');
     setTimeout(function(){
       var focusTarget = id ? document.getElementById('f_maNV') : document.getElementById('f_hoTen');
@@ -3049,6 +3079,11 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     data.capNhatLuc = new Date().toISOString();
     data.capNhatBoi = window.CURRENT_USERNAME || '';
     if(data.trangThai === 'Nghỉ việc'){
+      data.ghiChuNghiViec = document.getElementById('f_ghiChuNghi').value.trim();
+      data.khongTaiTuyen = document.getElementById('f_khongTaiTuyen').dataset.on === '1';
+    } else { data.ghiChuNghiViec = ''; data.khongTaiTuyen = false; }
+    data.lyDoCapNhat = '';   // sửa trực tiếp trong form: không có lý do kèm theo
+    if(data.trangThai === 'Nghỉ việc'){
       if(!(isEdit && editingEmpBefore && editingEmpBefore.trangThai === 'Nghỉ việc' && editingEmpBefore.ngayNghiViec)) data.ngayNghiViec = dateToISO(new Date());
       else data.ngayNghiViec = editingEmpBefore.ngayNghiViec;
     } else { data.ngayNghiViec = ''; }
@@ -3174,6 +3209,11 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     }).join('');
     html += '<div class="detail-item"><span class="dl">Người cập nhật</span><span class="dv">'+escapeHtml(e.capNhatBoi || '—')+'</span></div>';
     html += '<div class="detail-item"><span class="dl">Cập nhật gần nhất</span><span class="dv">'+fmtDateTime(e.capNhatLuc)+'</span></div>';
+    if(e.trangThai === 'Nghỉ việc' && (e.khongTaiTuyen || e.ghiChuNghiViec)){
+      html += '<div class="detail-item" style="grid-column:1 / -1;"><span class="dl">Ghi nhận nghỉ việc</span><span class="dv">' +
+        (e.khongTaiTuyen ? '<span class="norehire-tag">KHÔNG TÁI TUYỂN DỤNG</span> ' : '') + (e.ghiChuNghiViec ? escapeHtml(e.ghiChuNghiViec) : '') + '</span></div>';
+    }
+    if(e.lyDoCapNhat) html += '<div class="detail-item" style="grid-column:1 / -1;"><span class="dl">Lý do cập nhật</span><span class="dv">'+escapeHtml(e.lyDoCapNhat)+'</span></div>';
     document.getElementById('detailGrid').innerHTML = html;
     detailOverlay.classList.add('show');
   }
@@ -4271,6 +4311,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     populateSelect(document.getElementById('ur_chiNhanh'), getDeclaredChiNhanhNames(), emp.chiNhanh || '', '-- Không đổi --');
     populateSelect(document.getElementById('ur_chucDanh'), getDeclaredChucDanhNames(), emp.chucDanh || '', '-- Không đổi --');
     document.getElementById('ur_trangThai').value = '';
+    document.getElementById('ur_ghiChuNghi').value = ''; setNoRehire(document.getElementById('ur_khongTaiTuyen'), false); syncUrResign();
     document.getElementById('ur_mucLuong').value = '';
     document.getElementById('ur_mucLuong').placeholder = fmtMoneyUR(emp.mucLuong);
     document.getElementById('ur_sdt').value = emp.sdt || '';
@@ -4311,6 +4352,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       changes: changes,
       oldValues: oldValues,
       reason: document.getElementById('ur_lyDo').value.trim(),
+      resignNote: changes.trangThai === 'Nghỉ việc' ? document.getElementById('ur_ghiChuNghi').value.trim() : '',
+      noRehire: changes.trangThai === 'Nghỉ việc' && document.getElementById('ur_khongTaiTuyen').dataset.on === '1',
       requestedBy: window.CURRENT_USERNAME || '',
       requestedAt: new Date().toISOString(),
       status: 'Chờ duyệt',
@@ -4384,17 +4427,13 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       var omRej = r.omStatus === 'rejected';
       var idAttr = 'data-id="'+escapeHtml(r.id)+'"';
       var actionsHtml = r.status === 'Chờ duyệt'
-        ? '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">' +
-            '<button type="button" class="btn btn-sm ur-om-confirm-btn" '+idAttr+' style="'+(omOk?'background:var(--brand-soft);color:var(--brand-dark);border:1px solid var(--brand);':'background:var(--gold);color:#fff;border:none;')+'">'+(omOk?'✓ OM đã xác nhận':'OM xác nhận')+'</button>' +
-            (omRej ? '' : '<button type="button" class="btn btn-ghost btn-sm ur-om-reject-btn" '+idAttr+'>OM từ chối</button>') +
-          '</div>' +
-          '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
-            '<button type="button" class="btn btn-primary btn-sm ur-approve-btn" '+idAttr+(omOk?'':' disabled title="Cần OM xác nhận trước"')+'>Ghi vào DB</button>' +
+        ? '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+            '<button type="button" class="btn btn-primary btn-sm ur-approve-btn" '+idAttr+'>Ghi vào DB</button>' +
             '<button type="button" class="btn btn-ghost btn-sm ur-reject-btn" '+idAttr+'>Hủy</button>' +
           '</div>'
         : (r.approvedBy ? escapeHtml((r.status === 'Đã duyệt' ? 'Ghi bởi: ' : 'Hủy bởi: ') + r.approvedBy) : '');
       var omTag = omOk ? '<div style="font-size:11px;color:var(--brand-dark);margin-top:4px;">OM đã xác nhận</div>'
-        : (omRej ? '<div style="font-size:11px;color:#c0392b;margin-top:4px;">OM từ chối</div>' : (r.status === 'Chờ duyệt' ? '<div style="font-size:11px;color:var(--ink-faint);margin-top:4px;">Chờ OM</div>' : ''));
+        : (omRej ? '<div style="font-size:11px;color:#c0392b;margin-top:4px;">OM từ chối</div>' : '');
       var fmtT = function(iso){ return iso ? new Date(iso).toLocaleString('vi-VN') : ''; };
       var noteParts = [];
       if(omOk) noteParts.push('OM xác nhận: ' + escapeHtml(r.omBy||'') + (r.omAt ? ' · ' + escapeHtml(fmtT(r.omAt)) : ''));
@@ -4405,7 +4444,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         '<td class="col-code">'+escapeHtml(r.maNV)+'</td>' +
         '<td>'+escapeHtml(r.hoTen||'')+'</td>' +
         '<td style="font-size:12.5px;">'+(function(){ var em3 = empByCode[r.maNV]; return em3 && em3.chiNhanh ? '<span class="tag tag-'+hashIndex(em3.chiNhanh)+'">'+escapeHtml(em3.chiNhanh)+'</span>' : '—'; })()+'</td>' +
-        '<td style="font-size:12.5px;">'+summary+(r.reason ? '<div style="color:var(--ink-faint);margin-top:4px;">Lý do: '+escapeHtml(r.reason)+'</div>' : '')+'</td>' +
+        '<td style="font-size:12.5px;">'+summary+(r.noRehire ? '<div style="margin-top:4px;"><span class="norehire-tag">KHÔNG TÁI TUYỂN DỤNG</span></div>' : '')+(r.resignNote ? '<div style="color:#c0392b;margin-top:4px;">Ghi chú nghỉ việc: '+escapeHtml(r.resignNote)+'</div>' : '')+(r.reason ? '<div style="color:var(--ink-faint);margin-top:4px;">Lý do: '+escapeHtml(r.reason)+'</div>' : '')+'</td>' +
         '<td>'+escapeHtml(r.requestedBy||'')+'</td>' +
         '<td style="font-size:12.5px;">'+escapeHtml(dateLabel)+'</td>' +
         '<td><span class="tag '+(STATUS_TAG[r.status]||'tag-1')+'">'+escapeHtml(STATUS_LABEL[r.status]||r.status)+'</span>'+omTag+'</td>' +
@@ -4436,7 +4475,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   });
   document.getElementById('urFilterClear').addEventListener('click', function(){
     document.getElementById('urSearchInput').value = '';
-    ['urFilterStatus','urFilterOm','urFilterField','urFilterStore','urFilterUser','urFilterFrom','urFilterTo'].forEach(function(id){ document.getElementById(id).value = ''; });
+    ['urFilterOm','urFilterField','urFilterStore','urFilterUser','urFilterFrom','urFilterTo'].forEach(function(id){ document.getElementById(id).value = ''; });
+    document.getElementById('urFilterStatus').value = 'Chờ duyệt';   // mặc định ưu tiên xem "Chờ xử lý"
     renderUpdateRequestTable();
   });
 
@@ -4525,10 +4565,6 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     var reqId = urApprovingId;
     var req = (state.updateRequests || []).find(function(r){ return r.id === reqId; });
     if(!req) return;
-    if(req.omStatus !== 'confirmed'){
-      document.getElementById('e_ur_approvePassword').textContent = 'Cần OM xác nhận trước khi ghi vào DB.';
-      return;
-    }
 
     var empBeforeReq = state.employees.find(function(x){ return x.id === req.employeeId; });
     var oldBranchReq = empBeforeReq ? empBeforeReq.chiNhanh : null;
@@ -4538,6 +4574,11 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       Object.keys(req.changes).forEach(function(f){ fresh[idx][f] = req.changes[f]; });
       fresh[idx].capNhatLuc = new Date().toISOString();
       fresh[idx].capNhatBoi = req.requestedBy || window.CURRENT_USERNAME || '';
+      fresh[idx].lyDoCapNhat = req.reason || '';
+      if(req.changes && req.changes.trangThai !== undefined){
+        if(req.changes.trangThai === 'Nghỉ việc'){ fresh[idx].ghiChuNghiViec = req.resignNote || ''; fresh[idx].khongTaiTuyen = !!req.noRehire; }
+        else { fresh[idx].ghiChuNghiViec = ''; fresh[idx].khongTaiTuyen = false; }
+      }
       if(req.changes && req.changes.trangThai !== undefined){
         if(req.changes.trangThai === 'Nghỉ việc') fresh[idx].ngayNghiViec = dateToISO(new Date());
         else fresh[idx].ngayNghiViec = '';
