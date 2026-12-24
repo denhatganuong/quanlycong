@@ -792,6 +792,7 @@
             <th data-key="ngaySinh">Ngày sinh<span class="sort-ind">↕</span></th>
             <th data-key="sdt">SĐT<span class="sort-ind">↕</span></th>
             <th data-key="cmndCccd">CMND/CCCD<span class="sort-ind">↕</span></th>
+            <th data-key="ngayCapCmnd">Ngày cấp CMND/CCCD<span class="sort-ind">↕</span></th>
             <th data-key="stk">STK<span class="sort-ind">↕</span></th>
             <th data-key="nganHang">Ngân hàng<span class="sort-ind">↕</span></th>
             <th data-key="thanhToan">Thanh toán<span class="sort-ind">↕</span></th>
@@ -1697,6 +1698,11 @@
               <input type="text" id="f_cmnd" name="cmndCccd" autocomplete="off">
               <div class="err" id="e_cmnd"></div>
             </div>
+            <div class="form-field">
+              <label for="f_ngayCapCmnd">Ngày cấp CMND/CCCD <span class="req">*</span></label>
+              <input type="date" id="f_ngayCapCmnd" name="ngayCapCmnd">
+              <div class="err" id="e_ngayCapCmnd"></div>
+            </div>
             <div class="form-field full">
               <label for="f_diaChi">Địa chỉ <span class="req">*</span></label>
               <input type="text" id="f_diaChi" name="diaChi" autocomplete="off">
@@ -2312,7 +2318,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   var FIELD_LABELS = {
     maNV:"Mã NV", hoTen:"Họ tên", hoKinhDoanh:"Hộ kinh doanh", chiNhanh:"Chi nhánh",
     chucDanh:"Chức danh", ngayVaoLam:"Ngày vào làm", ngaySinh:"Ngày sinh", sdt:"SĐT",
-    cmndCccd:"CMND/CCCD", stk:"STK", nganHang:"Ngân hàng", diaChi:"Địa chỉ",
+    cmndCccd:"CMND/CCCD", ngayCapCmnd:"Ngày cấp CMND/CCCD", stk:"STK", nganHang:"Ngân hàng", diaChi:"Địa chỉ",
     mucLuong:"Mức lương", trangThai:"Trạng thái", thanhToan:"Thanh toán"
   };
 
@@ -2829,6 +2835,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         '<td class="col-nowrap">'+fmtDate(e.ngaySinh)+'</td>' +
         '<td class="col-nowrap">'+escapeHtml(e.sdt||'—')+'</td>' +
         '<td class="col-nowrap">'+escapeHtml(e.cmndCccd||'—')+'</td>' +
+        '<td class="col-nowrap">'+fmtDate(e.ngayCapCmnd)+'</td>' +
         '<td class="col-nowrap">'+escapeHtml(e.stk||'—')+'</td>' +
         '<td>'+escapeHtml(e.nganHang||'—')+'</td>' +
         '<td class="col-nowrap">'+escapeHtml(e.thanhToan||'—')+'</td>' +
@@ -2961,6 +2968,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     document.getElementById('f_ngaySinh').value = e.ngaySinh || '';
     document.getElementById('f_sdt').value = e.sdt || '';
     document.getElementById('f_cmnd').value = e.cmndCccd || '';
+    document.getElementById('f_ngayCapCmnd').value = e.ngayCapCmnd || '';
     document.getElementById('f_diaChi').value = e.diaChi || '';
     document.getElementById('f_stk').value = e.stk || '';
     document.getElementById('f_nganHang').value = e.nganHang || '';
@@ -2972,7 +2980,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     state.editingId = null;
   }
 
-  var ALL_FORM_ERR_IDS = ['e_maNV','e_hoTen','e_sdt','e_cmnd','e_stk','e_hoKinhDoanh','e_chiNhanh','e_chucDanh','e_ngayVaoLam','e_mucLuong','e_ngaySinh','e_diaChi','e_nganHang','e_loaiNV','e_thanhToan'];
+  var ALL_FORM_ERR_IDS = ['e_maNV','e_hoTen','e_sdt','e_cmnd','e_ngayCapCmnd','e_stk','e_hoKinhDoanh','e_chiNhanh','e_chucDanh','e_ngayVaoLam','e_mucLuong','e_ngaySinh','e_diaChi','e_nganHang','e_loaiNV','e_thanhToan'];
   function clearFormErrors(){
     ALL_FORM_ERR_IDS.forEach(function(id){
       document.getElementById(id).textContent = '';
@@ -2985,7 +2993,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   var REQUIRED_FIELD_LABELS = {
     chiNhanh:'chi nhánh', chucDanh:'chức danh',
     ngayVaoLam:'ngày vào làm', mucLuong:'mức lương', ngaySinh:'ngày sinh',
-    sdt:'số điện thoại', cmndCccd:'CMND/CCCD', diaChi:'địa chỉ', stk:'số tài khoản', nganHang:'ngân hàng', thanhToan:'hình thức thanh toán'
+    sdt:'số điện thoại', cmndCccd:'CMND/CCCD', ngayCapCmnd:'ngày cấp CMND/CCCD', diaChi:'địa chỉ', stk:'số tài khoản', nganHang:'ngân hàng', thanhToan:'hình thức thanh toán'
   };
 
   function validateForm(data){
@@ -3035,13 +3043,13 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   }
 
   var FORM_ERR_ID = {
-    maNV:'e_maNV', hoTen:'e_hoTen', sdt:'e_sdt', cmndCccd:'e_cmnd', stk:'e_stk',
+    maNV:'e_maNV', hoTen:'e_hoTen', sdt:'e_sdt', cmndCccd:'e_cmnd', ngayCapCmnd:'e_ngayCapCmnd', stk:'e_stk',
     hoKinhDoanh:'e_hoKinhDoanh', chiNhanh:'e_chiNhanh', chucDanh:'e_chucDanh',
     ngayVaoLam:'e_ngayVaoLam', mucLuong:'e_mucLuong', ngaySinh:'e_ngaySinh',
     diaChi:'e_diaChi', nganHang:'e_nganHang', thanhToan:'e_thanhToan'
   };
   var FORM_INPUT_ID = {
-    maNV:'f_maNV', hoTen:'f_hoTen', sdt:'f_sdt', cmndCccd:'f_cmnd', stk:'f_stk',
+    maNV:'f_maNV', hoTen:'f_hoTen', sdt:'f_sdt', cmndCccd:'f_cmnd', ngayCapCmnd:'f_ngayCapCmnd', stk:'f_stk',
     hoKinhDoanh:'f_hkd', chiNhanh:'f_chiNhanh', chucDanh:'f_chucDanh',
     ngayVaoLam:'f_ngayVaoLam', mucLuong:'f_mucLuong', ngaySinh:'f_ngaySinh',
     diaChi:'f_diaChi', nganHang:'f_nganHang', thanhToan:'f_thanhToan'
@@ -3198,12 +3206,12 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     avEl.className = 'avatar tag-' + hashIndex(e.hoTen || e.maNV);
     avEl.style.width = '38px'; avEl.style.height = '38px'; avEl.style.fontSize = '14px';
     avEl.textContent = initials(e.hoTen);
-    var order = ['maNV','hoTen','hoKinhDoanh','chiNhanh','chucDanh','trangThai','ngayVaoLam','ngaySinh','sdt','cmndCccd','stk','nganHang','thanhToan','diaChi','mucLuong'];
+    var order = ['maNV','hoTen','hoKinhDoanh','chiNhanh','chucDanh','trangThai','ngayVaoLam','ngaySinh','sdt','cmndCccd','ngayCapCmnd','stk','nganHang','thanhToan','diaChi','mucLuong'];
     var html = order.map(function(k){
       var raw = e[k];
       var display;
       if(k === 'mucLuong') display = fmtMoney(raw);
-      else if(k === 'ngayVaoLam' || k === 'ngaySinh') display = fmtDate(raw);
+      else if(k === 'ngayVaoLam' || k === 'ngaySinh' || k === 'ngayCapCmnd') display = fmtDate(raw);
       else if(k === 'trangThai') display = '<span class="badge '+statusBadgeClass(raw)+'">'+escapeHtml(raw||'—')+'</span>';
       else if(k === 'chiNhanh' || k === 'hoKinhDoanh') display = raw ? '<span class="tag tag-'+hashIndex(raw)+'">'+escapeHtml(raw)+'</span>' : '—';
       else display = escapeHtml(raw || '—');
@@ -3336,6 +3344,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     'chuc danh':'chucDanh','vi tri':'chucDanh',
     'ngay vao lam':'ngayVaoLam','ngay vao':'ngayVaoLam',
     'ngay sinh':'ngaySinh',
+    'ngay cap cmnd cccd':'ngayCapCmnd','ngay cap cmnd':'ngayCapCmnd','ngay cap cccd':'ngayCapCmnd','ngay cap':'ngayCapCmnd',
     'sdt':'sdt','so dien thoai':'sdt','dien thoai':'sdt','sd t':'sdt',
     'cmnd cccd':'cmndCccd','cmnd':'cmndCccd','cccd':'cmndCccd','cmnd/cccd':'cmndCccd',
     'stk':'stk','so tai khoan':'stk',
@@ -3427,6 +3436,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         ngaySinh: excelDateToISO(rec.ngaySinh),
         sdt: strVal(rec.sdt),
         cmndCccd: strVal(rec.cmndCccd),
+        ngayCapCmnd: excelDateToISO(rec.ngayCapCmnd),
         stk: strVal(rec.stk),
         nganHang: strVal(rec.nganHang),
         thanhToan: (function(v){
@@ -3534,6 +3544,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
           nganHang:r.nganHang, diaChi:r.diaChi, mucLuong:r.mucLuong, trangThai:r.trangThai,
           capNhatLuc: now, capNhatBoi: window.CURRENT_USERNAME || ''
         };
+        if(r.ngayCapCmnd) payload.ngayCapCmnd = r.ngayCapCmnd; // cột trống thì giữ nguyên
         if(r.thanhToan) payload.thanhToan = r.thanhToan; // cột trống thì giữ nguyên giá trị đang có
         if(byMaNV[key]){
           Object.assign(byMaNV[key], payload);
@@ -3552,8 +3563,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
   document.getElementById('btnExportEmployees').addEventListener('click', function(){
     if(state.employees.length === 0){ showToast('Không có dữ liệu để xuất.', true); return; }
-    var headers = ['Mã NV','Họ tên','Hộ kinh doanh','Chi nhánh','Chức danh','Ngày vào làm','Ngày sinh','SĐT','CMND/CCCD','STK','Ngân hàng','Thanh toán','Địa chỉ','Mức lương','Trạng thái','Cập nhật gần nhất'];
-    var keys = ['maNV','hoTen','hoKinhDoanh','chiNhanh','chucDanh','ngayVaoLam','ngaySinh','sdt','cmndCccd','stk','nganHang','thanhToan','diaChi','mucLuong','trangThai'];
+    var headers = ['Mã NV','Họ tên','Hộ kinh doanh','Chi nhánh','Chức danh','Ngày vào làm','Ngày sinh','SĐT','CMND/CCCD','Ngày cấp CMND/CCCD','STK','Ngân hàng','Thanh toán','Địa chỉ','Mức lương','Trạng thái','Cập nhật gần nhất'];
+    var keys = ['maNV','hoTen','hoKinhDoanh','chiNhanh','chucDanh','ngayVaoLam','ngaySinh','sdt','cmndCccd','ngayCapCmnd','stk','nganHang','thanhToan','diaChi','mucLuong','trangThai'];
     var data = [headers];
     state.employees.forEach(function(e){
       var row = keys.map(function(k){ return e[k] !== undefined && e[k] !== null ? e[k] : ''; });
